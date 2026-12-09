@@ -48,6 +48,18 @@ class Gelbooru(Booru):
 
         return image
 
+    def _get_image_url_from_post(self, raw_post: dict) -> str | None:
+        image_url: str | None = None
+
+        if raw_post.get("file_url", "") != "":
+            image_url = raw_post["file_url"]
+        if raw_post.get("sample_url", "") != "":
+            image_url = raw_post["sample_url"]
+
+        logger.debug(f"Getting an image link from post: '{image_url}'")
+
+        return image_url
+
     def _get_id_from_link(self, link: str) -> int | None:
         logger.debug(f"Getting id from link '{link}'")
 
@@ -65,16 +77,20 @@ class Gelbooru(Booru):
 
     def _get_post_by_id(self, post_id: int) -> Post | None:
         raw_post: dict | None = self._fetch_post(post_id)
-        if raw_post is None:
-            raise BooruRequestError(f"{self._name}: Couldn't fetch a post")
-            return
-
-        raw_image: bytes = self._fetch_image(raw_post["post"][0]["sample_url"])
-        if raw_post is None:
-            raise BooruRequestError(f"{self._name}: Couldn't fetch an image")
+        if raw_post is None or not raw_post.get("post"):
+            raise BooruRequestError(f"Couldn't fetch a post")
             return
 
         post = raw_post["post"][0]
+
+        image_url: str | None = self._get_image_url_from_post(post)
+        if image_url is None:
+            raise BooruRequestError(f"Couldn't get an image link from post")
+
+        raw_image: bytes = self._fetch_image(image_url)
+        if raw_image is None:
+            raise BooruRequestError(f"Couldn't fetch an image")
+            return
 
         tags: list[str] = post["tags"].split(" ")
         source_link: str = post["source"]
