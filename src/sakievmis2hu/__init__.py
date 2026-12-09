@@ -1,9 +1,17 @@
+import logging
+
 from sakievmis2hu.booru import BooruResolver
 from sakievmis2hu.booru.base import Booru
 from sakievmis2hu.booru.gelbooru import Gelbooru
 from sakievmis2hu.bot import TelegramBot
 from sakievmis2hu.config import config
 from sakievmis2hu.exceptions import MissingCredentialsError
+
+logging.basicConfig(
+    level=logging.DEBUG,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+    datefmt="%Y-%m-%d %H:%M:%S",
+)
 
 boorus: dict[str, Booru] = {}
 

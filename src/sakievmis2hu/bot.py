@@ -1,3 +1,4 @@
+import logging
 import threading
 
 import telebot
@@ -7,6 +8,8 @@ from telebot.util import extract_arguments
 from sakievmis2hu.booru import BooruResolver
 from sakievmis2hu.types import Post
 from sakievmis2hu.utils import format_caption_from_post
+
+logger = logging.getLogger(__name__)
 
 
 class TelegramBot:
@@ -27,6 +30,8 @@ class TelegramBot:
         self._is_started = False
 
     def _get_user_identifier(self, message: Message):
+        logger.debug("Getting user identifier")
+
         user = message.from_user
         identifier = None
 
@@ -36,6 +41,8 @@ class TelegramBot:
             identifier = user.username
         else:
             identifier = user.id
+
+        logger.debug(f"User identifier is '{identifier}'")
 
         return identifier
 
@@ -64,6 +71,8 @@ class TelegramBot:
         self._send_post(post)
 
     def _send_post(self, post: Post):
+        logger.debug(f"Sending post")
+
         self._bot.send_photo(
             chat_id=self.channel_id,
             photo=post.photo_bytes,
@@ -72,11 +81,14 @@ class TelegramBot:
         )
 
     def _send_error(self, message: Message, error_msg: str):
+        logger.info(f"Sending error: '{error_msg}'")
         self._bot.reply_to(message, f"Error: {error_msg}")
 
     def _reply(self, message: Message, msg: str):
+        logger.debug(f"Replying with message: '{msg}'")
         self._bot.reply_to(message, msg)
 
     def start(self):
+        logger.info(f"Starting the bot...")
         if not self._is_started:
             threading.Thread(target=self._bot.infinity_polling, daemon=False).start()

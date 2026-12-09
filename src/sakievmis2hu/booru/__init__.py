@@ -1,3 +1,4 @@
+import logging
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from urllib.parse import urlsplit
@@ -5,6 +6,8 @@ from urllib.parse import urlsplit
 from sakievmis2hu.booru.base import Booru
 from sakievmis2hu.booru.gelbooru import Gelbooru
 from sakievmis2hu.exceptions import BooruNotSupported
+
+logger = logging.getLogger(__name__)
 
 
 class BooruResolver:
@@ -16,6 +19,7 @@ class BooruResolver:
 
     def resolve(self, link: str) -> Booru:
         hostname = self._get_hostname(link)
+        logger.debug(f"Resolving {link} (hostname {hostname})")
 
         try:
             return self._boorus[hostname]
