@@ -4,6 +4,8 @@ from dataclasses import dataclass
 
 @dataclass
 class Config:
+    LOG_LEVEL: str = os.getenv("LOG_LEVEL", "INFO").upper()
+
     # Telegram Bot variables
     BOT_TOKEN: str | None = os.getenv("BOT_TOKEN")
     BOT_CHANNEL_ID: str | None = os.getenv("BOT_CHANNEL_ID")

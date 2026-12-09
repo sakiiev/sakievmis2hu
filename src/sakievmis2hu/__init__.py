@@ -8,7 +8,7 @@ from sakievmis2hu.config import config
 from sakievmis2hu.exceptions import MissingCredentialsError
 
 logging.basicConfig(
-    level=logging.DEBUG,
+    level=config.LOG_LEVEL,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
     datefmt="%Y-%m-%d %H:%M:%S",
 )
