@@ -13,13 +13,16 @@ logging.basicConfig(
     datefmt="%Y-%m-%d %H:%M:%S",
 )
 
+logger = logging.getLogger(__name__)
+
 boorus: dict[str, Booru] = {}
+
 
 if config.GELBOORU_API_KEY is not None and config.GELBOORU_USER_ID is not None:
     gelbooru = Gelbooru(config.GELBOORU_API_KEY, config.GELBOORU_USER_ID)
     boorus["gelbooru.com"] = gelbooru
 else:
-    raise MissingCredentialsError("Missing credentials for Gelbooru.")
+    logger.warning("No Credentials for Gelbooru. Skipping...")
 
 booru_resolver = BooruResolver(boorus)
 
